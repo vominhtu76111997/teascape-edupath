@@ -1,0 +1,1720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teascape — Coffee & Tea Bar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* ========== RESET & VARIABLES ========== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --gold: #c8a87c;
+  --gold-dark: #a8845a;
+  --gold-light: #dcc5a0;
+  --cream: #f5f0ea;
+  --cream-dark: #ebe4da;
+  --dark: #1a1a1a;
+  --dark-light: #2c2c2c;
+  --text: #3a3a3a;
+  --text-light: #6b6b6b;
+  --white: #ffffff;
+  --green: #4a6741;
+  --green-dark: #2d4a28;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'DM Sans', -apple-system, sans-serif;
+  --max-width: 1200px;
+  --header-height: 80px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-body);
+  color: var(--text);
+  background: var(--cream);
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+img { max-width: 100%; display: block; }
+a { text-decoration: none; color: inherit; }
+button { cursor: pointer; border: none; background: none; font-family: inherit; }
+
+.container {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+/* ========== HEADER ========== */
+.header {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  background: rgba(245, 240, 234, 0.95);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(200, 168, 124, 0.15);
+  height: var(--header-height);
+  transition: all 0.3s ease;
+}
+
+.header.scrolled {
+  background: rgba(245, 240, 234, 0.98);
+  box-shadow: 0 2px 20px rgba(0,0,0,0.06);
+}
+
+.header-inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 24px;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+
+.logo-sub {
+  font-family: var(--font-body);
+  font-size: 8px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  font-weight: 500;
+}
+
+.logo-main {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 400;
+  color: var(--dark);
+  letter-spacing: 1px;
+  line-height: 1;
+  margin-top: -2px;
+}
+
+.nav { display: flex; align-items: center; gap: 36px; }
+
+.nav a {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text);
+  position: relative;
+  transition: color 0.3s;
+}
+
+.nav a:hover, .nav a.active { color: var(--gold-dark); }
+
+.nav a::after {
+  content: '';
+  position: absolute;
+  bottom: -4px; left: 0;
+  width: 0; height: 1.5px;
+  background: var(--gold);
+  transition: width 0.3s;
+}
+
+.nav a:hover::after, .nav a.active::after { width: 100%; }
+
+.nav-icons { display: flex; align-items: center; gap: 16px; margin-left: 12px; }
+
+.nav-icon {
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 50%;
+  transition: background 0.3s;
+  color: var(--text);
+}
+
+.nav-icon:hover { background: rgba(200,168,124,0.15); color: var(--gold-dark); }
+
+.nav-icon svg { width: 18px; height: 18px; }
+
+/* Mobile menu toggle */
+.menu-toggle {
+  display: none;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+}
+
+.menu-toggle span {
+  width: 24px; height: 2px;
+  background: var(--dark);
+  transition: all 0.3s;
+}
+
+/* ========== HERO SLIDER ========== */
+.hero {
+  margin-top: var(--header-height);
+  position: relative;
+  width: 100%;
+  height: 75vh;
+  min-height: 500px;
+  max-height: 720px;
+  overflow: hidden;
+}
+
+.hero-slides { width: 100%; height: 100%; position: relative; }
+
+.hero-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hero-slide.active { opacity: 1; }
+
+.hero-slide-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transform: scale(1.05);
+  transition: transform 6s ease;
+}
+
+.hero-slide.active .hero-slide-bg { transform: scale(1); }
+
+.hero-slide-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(45,74,40,0.55) 0%, rgba(26,26,26,0.35) 100%);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+  color: var(--white);
+  max-width: 700px;
+  padding: 0 24px;
+}
+
+.hero-brand {
+  font-family: var(--font-body);
+  font-size: 10px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  opacity: 0.8;
+  margin-bottom: 8px;
+}
+
+.hero-logo {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 400;
+  letter-spacing: 2px;
+  margin-bottom: 20px;
+  opacity: 0.9;
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -1px;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+  text-shadow: 0 2px 30px rgba(0,0,0,0.3);
+}
+
+.hero-subtitle {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-style: italic;
+  font-weight: 300;
+  opacity: 0.9;
+  margin-bottom: 32px;
+}
+
+.hero-cta {
+  display: inline-block;
+  padding: 14px 40px;
+  border: 2px solid var(--white);
+  color: var(--white);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: all 0.3s;
+}
+
+.hero-cta:hover {
+  background: var(--white);
+  color: var(--dark);
+}
+
+.hero-dots {
+  position: absolute;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  z-index: 10;
+}
+
+.hero-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.4);
+  border: 1.5px solid rgba(255,255,255,0.7);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.hero-dot.active {
+  background: var(--white);
+  transform: scale(1.2);
+}
+
+.hero-arrows {
+  position: absolute;
+  top: 50%;
+  left: 0; right: 0;
+  transform: translateY(-50%);
+  display: flex;
+  justify-content: space-between;
+  padding: 0 20px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.hero-arrow {
+  pointer-events: all;
+  width: 48px; height: 48px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  transition: all 0.3s;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.hero-arrow:hover {
+  background: rgba(255,255,255,0.3);
+}
+
+.hero-arrow svg { width: 20px; height: 20px; }
+
+/* ========== SECTION SHARED ========== */
+.section-header {
+  text-align: center;
+  margin-bottom: 48px;
+}
+
+.section-label {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-style: italic;
+  color: var(--gold-dark);
+  margin-bottom: 8px;
+}
+
+.section-title {
+  font-family: var(--font-display);
+  font-size: 42px;
+  font-weight: 600;
+  color: var(--dark);
+  letter-spacing: 0.5px;
+}
+
+.section-divider {
+  width: 60px; height: 2px;
+  background: var(--gold);
+  margin: 16px auto 0;
+}
+
+/* ========== BEST SELLER ========== */
+.best-seller {
+  padding: 100px 0;
+  background: var(--cream);
+}
+
+.best-seller-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+}
+
+.best-seller-card {
+  background: var(--white);
+  border-radius: 4px;
+  overflow: hidden;
+  transition: transform 0.4s, box-shadow 0.4s;
+}
+
+.best-seller-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.1);
+}
+
+.best-seller-img {
+  width: 100%;
+  height: 380px;
+  overflow: hidden;
+  position: relative;
+}
+
+.best-seller-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s;
+}
+
+.best-seller-card:hover .best-seller-img img {
+  transform: scale(1.05);
+}
+
+.best-seller-body {
+  padding: 28px 24px 32px;
+  text-align: center;
+}
+
+.best-seller-name {
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--gold-dark);
+  margin-bottom: 12px;
+}
+
+.best-seller-desc {
+  font-size: 14px;
+  color: var(--text-light);
+  line-height: 1.7;
+  margin-bottom: 24px;
+}
+
+.btn-read-more {
+  display: inline-block;
+  padding: 12px 36px;
+  background: var(--gold);
+  color: var(--white);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  border-radius: 30px;
+  transition: all 0.3s;
+}
+
+.btn-read-more:hover {
+  background: var(--gold-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(200,168,124,0.35);
+}
+
+/* ========== MENU SIGNATURE ========== */
+.menu-signature {
+  padding: 100px 0;
+  background: var(--white);
+}
+
+.menu-columns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+}
+
+.menu-col-title {
+  font-family: var(--font-display);
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--gold-dark);
+  margin-bottom: 32px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid var(--cream-dark);
+}
+
+.menu-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--cream-dark);
+  transition: background 0.3s;
+}
+
+.menu-item:hover {
+  background: rgba(245,240,234,0.5);
+  margin: 0 -12px;
+  padding: 16px 12px;
+  border-radius: 4px;
+}
+
+.menu-item-img {
+  width: 56px;
+  height: 56px;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.menu-item-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.menu-item-info { flex: 1; }
+
+.menu-item-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 4px;
+}
+
+.menu-item-name {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--dark);
+}
+
+.menu-item-price {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--dark);
+  white-space: nowrap;
+  margin-left: 12px;
+}
+
+.menu-item-desc {
+  font-size: 13px;
+  color: var(--text-light);
+  line-height: 1.5;
+}
+
+.menu-read-more {
+  display: inline-block;
+  margin-top: 24px;
+  font-size: 14px;
+  color: var(--gold-dark);
+  font-weight: 500;
+  transition: color 0.3s;
+}
+
+.menu-read-more:hover { color: var(--gold); }
+
+/* ========== GALLERY ========== */
+.gallery {
+  padding: 100px 0;
+  background: var(--cream);
+}
+
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: auto auto;
+  gap: 12px;
+}
+
+.gallery-item {
+  overflow: hidden;
+  border-radius: 4px;
+  cursor: pointer;
+  position: relative;
+}
+
+.gallery-item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: rgba(0,0,0,0);
+  transition: background 0.3s;
+}
+
+.gallery-item:hover::after {
+  background: rgba(0,0,0,0.15);
+}
+
+.gallery-item:hover img {
+  transform: scale(1.05);
+}
+
+.gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s;
+}
+
+.gallery-item:nth-child(1) { grid-column: span 2; grid-row: span 1; aspect-ratio: 4/3; }
+.gallery-item:nth-child(2) { grid-column: span 2; grid-row: span 1; aspect-ratio: 4/3; }
+.gallery-item:nth-child(3) { grid-column: span 2; grid-row: span 1; aspect-ratio: 4/3; }
+.gallery-item:nth-child(4) { grid-column: span 3; grid-row: span 1; aspect-ratio: 4/3; }
+.gallery-item:nth-child(5) { grid-column: span 3; grid-row: span 1; aspect-ratio: 4/3; }
+
+/* Gallery Lightbox */
+.lightbox {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0,0,0,0.92);
+  align-items: center;
+  justify-content: center;
+}
+
+.lightbox.open { display: flex; }
+
+.lightbox-img {
+  max-width: 85vw;
+  max-height: 85vh;
+  object-fit: contain;
+  border-radius: 4px;
+}
+
+.lightbox-close {
+  position: absolute;
+  top: 24px; right: 24px;
+  width: 44px; height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 28px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+  transition: background 0.3s;
+}
+
+.lightbox-close:hover { background: rgba(255,255,255,0.2); }
+
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px; height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-size: 24px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+  transition: background 0.3s;
+}
+
+.lightbox-nav:hover { background: rgba(255,255,255,0.2); }
+.lightbox-prev { left: 24px; }
+.lightbox-next { right: 24px; }
+
+/* ========== LATEST POSTS / PROMOTION ========== */
+.latest-posts {
+  padding: 100px 0;
+  background: var(--white);
+}
+
+.latest-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 40px;
+  align-items: start;
+}
+
+.latest-featured {
+  display: flex;
+  flex-direction: column;
+}
+
+.latest-featured-img {
+  width: 100%;
+  aspect-ratio: 16/10;
+  overflow: hidden;
+  border-radius: 4px;
+  margin-bottom: 24px;
+}
+
+.latest-featured-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s;
+}
+
+.latest-featured:hover .latest-featured-img img {
+  transform: scale(1.03);
+}
+
+.latest-featured-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--dark);
+  margin-bottom: 12px;
+  line-height: 1.3;
+}
+
+.latest-featured-excerpt {
+  font-size: 14px;
+  color: var(--text-light);
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+.latest-sidebar { display: flex; flex-direction: column; gap: 20px; }
+
+.latest-side-item {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 12px;
+  border-radius: 4px;
+  transition: background 0.3s;
+  cursor: pointer;
+}
+
+.latest-side-item:hover { background: var(--cream); }
+
+.latest-side-img {
+  width: 100px;
+  height: 80px;
+  border-radius: 4px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.latest-side-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.latest-side-title {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--dark);
+  line-height: 1.4;
+}
+
+/* ========== SPACE EXPERIENCE ========== */
+.space-exp {
+  padding: 100px 0;
+  background: var(--cream);
+}
+
+.space-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.space-card {
+  aspect-ratio: 9/16;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  background: var(--dark);
+  cursor: pointer;
+  transition: transform 0.3s;
+}
+
+.space-card:hover { transform: translateY(-4px); }
+
+.space-card-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transition: transform 0.5s;
+}
+
+.space-card:hover .space-card-bg { transform: scale(1.05); }
+
+.space-card-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.6) 0%, transparent 40%);
+}
+
+.space-card-tiktok {
+  position: absolute;
+  bottom: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: white;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.space-card-tiktok svg { width: 16px; height: 16px; }
+
+.space-card-play {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.2);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.space-card:hover .space-card-play { opacity: 1; }
+
+.space-card-play svg { width: 24px; height: 24px; color: white; margin-left: 2px; }
+
+/* ========== FOOTER ========== */
+.footer {
+  background: var(--dark);
+  color: rgba(255,255,255,0.8);
+  padding: 60px 0 0;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.2fr 1fr;
+  gap: 40px;
+  padding-bottom: 48px;
+}
+
+.footer-title {
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-bottom: 24px;
+}
+
+.footer-hours { list-style: none; }
+
+.footer-hours li {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 13px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.footer-hours li span:last-child { color: var(--gold-light); }
+
+.footer-promo-list { list-style: none; }
+
+.footer-promo-list li {
+  padding: 8px 0;
+  font-size: 13px;
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+  cursor: pointer;
+  transition: color 0.3s;
+}
+
+.footer-promo-list li:hover { color: var(--gold-light); }
+
+.footer-contact-info { font-size: 13px; line-height: 2; }
+.footer-contact-info a { transition: color 0.3s; }
+.footer-contact-info a:hover { color: var(--gold-light); }
+
+.footer-subscribe {
+  display: flex;
+  margin-top: 16px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.footer-subscribe input {
+  flex: 1;
+  padding: 10px 14px;
+  background: transparent;
+  border: none;
+  color: white;
+  font-size: 13px;
+  font-family: var(--font-body);
+  outline: none;
+}
+
+.footer-subscribe input::placeholder { color: rgba(255,255,255,0.4); }
+
+.footer-subscribe button {
+  padding: 10px 16px;
+  background: var(--gold);
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.3s;
+}
+
+.footer-subscribe button:hover { background: var(--gold-dark); }
+
+.footer-social {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.footer-social a {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s;
+  color: white;
+}
+
+.footer-social a.fb { background: #1877f2; }
+.footer-social a.ig { background: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888); }
+.footer-social a.tt { background: #010101; border: 1px solid rgba(255,255,255,0.2); }
+
+.footer-social a:hover { transform: translateY(-3px); opacity: 0.85; }
+
+.footer-social svg { width: 18px; height: 18px; }
+
+.footer-order-title {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--white);
+  margin-bottom: 12px;
+}
+
+.footer-order-apps {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.footer-order-app {
+  padding: 8px 16px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  border-radius: 4px;
+  color: white;
+  transition: opacity 0.3s;
+}
+
+.footer-order-app:hover { opacity: 0.85; }
+.footer-order-app.uber { background: #06c167; }
+.footer-order-app.grub { background: #f63440; }
+.footer-order-app.door { background: #ff3008; }
+.footer-order-app.toast-app { background: #ff6b35; }
+
+.footer-bottom {
+  border-top: 1px solid rgba(255,255,255,0.08);
+  padding: 20px 0;
+  text-align: center;
+  font-size: 12px;
+  color: rgba(255,255,255,0.4);
+}
+
+/* ========== ANIMATIONS ========== */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+
+.fade-in.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 1024px) {
+  .hero-title { font-size: 52px; }
+  .menu-columns { gap: 40px; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+}
+
+@media (max-width: 768px) {
+  :root { --header-height: 64px; }
+
+  .nav { display: none; }
+  .nav-icons { display: none; }
+  .menu-toggle { display: flex; }
+
+  .nav.open {
+    display: flex;
+    flex-direction: column;
+    position: absolute;
+    top: var(--header-height);
+    left: 0; right: 0;
+    background: var(--cream);
+    padding: 24px;
+    gap: 20px;
+    border-bottom: 1px solid var(--cream-dark);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+  }
+
+  .hero-title { font-size: 40px; }
+  .hero { height: 60vh; min-height: 400px; }
+  .best-seller-grid { grid-template-columns: 1fr; }
+  .menu-columns { grid-template-columns: 1fr; }
+  .gallery-grid {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto;
+  }
+  .gallery-item:nth-child(1),
+  .gallery-item:nth-child(2),
+  .gallery-item:nth-child(3),
+  .gallery-item:nth-child(4),
+  .gallery-item:nth-child(5) {
+    grid-column: span 1;
+    aspect-ratio: 4/3;
+  }
+  .latest-grid { grid-template-columns: 1fr; }
+  .space-grid { grid-template-columns: repeat(2, 1fr); }
+  .section-title { font-size: 32px; }
+  .footer-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 480px) {
+  .hero-title { font-size: 32px; }
+  .space-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+}
+
+/* ========== SEARCH OVERLAY ========== */
+.search-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(245,240,234,0.97);
+  backdrop-filter: blur(12px);
+  align-items: center;
+  justify-content: center;
+}
+
+.search-overlay.open { display: flex; }
+
+.search-box {
+  width: 100%;
+  max-width: 600px;
+  padding: 0 24px;
+}
+
+.search-box input {
+  width: 100%;
+  padding: 16px 0;
+  border: none;
+  border-bottom: 2px solid var(--gold);
+  background: transparent;
+  font-family: var(--font-display);
+  font-size: 36px;
+  color: var(--dark);
+  outline: none;
+}
+
+.search-box input::placeholder { color: var(--gold-light); }
+
+.search-close {
+  position: absolute;
+  top: 24px; right: 24px;
+  width: 44px; height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  color: var(--dark);
+  border-radius: 50%;
+  transition: background 0.3s;
+}
+
+.search-close:hover { background: rgba(0,0,0,0.05); }
+</style>
+</head>
+<body>
+
+<!-- ========== HEADER ========== -->
+<header class="header" id="header">
+  <div class="header-inner">
+    <a href="#" class="logo">
+      <span class="logo-sub">Coffee & Tea Bar</span>
+      <span class="logo-main">teascape</span>
+    </a>
+
+    <nav class="nav" id="mainNav">
+      <a href="#" class="active">Home</a>
+      <a href="#menu-section">Menu</a>
+      <a href="#about-section">About</a>
+      <a href="#latest-section">Promotion</a>
+      <a href="#footer">Contact</a>
+    </nav>
+
+    <div class="nav-icons">
+      <button class="nav-icon" id="accountBtn" title="Account">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      </button>
+      <button class="nav-icon" id="searchBtn" title="Search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+    </div>
+
+    <button class="menu-toggle" id="menuToggle">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<!-- ========== SEARCH OVERLAY ========== -->
+<div class="search-overlay" id="searchOverlay">
+  <button class="search-close" onclick="document.getElementById('searchOverlay').classList.remove('open')">&times;</button>
+  <div class="search-box">
+    <input type="text" placeholder="Search..." autofocus>
+  </div>
+</div>
+
+<!-- ========== HERO SECTION ========== -->
+<section class="hero" id="hero">
+  <div class="hero-slides" id="heroSlides">
+    <!-- Slide 1 - Summer Escape -->
+    <div class="hero-slide active">
+      <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=1600&q=80')"></div>
+      <div class="hero-slide-overlay"></div>
+      <div class="hero-content">
+        <div class="hero-brand">Coffee & Tea Bar</div>
+        <div class="hero-logo">teascape</div>
+        <h1 class="hero-title">Summer<br>Escape</h1>
+        <p class="hero-subtitle">No beach?! No problem! Bring the tropical paradise to you!</p>
+        <a href="#menu-section" class="hero-cta">Order Now</a>
+      </div>
+    </div>
+    <!-- Slide 2 - Fresh Flavors -->
+    <div class="hero-slide">
+      <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1600&q=80')"></div>
+      <div class="hero-slide-overlay"></div>
+      <div class="hero-content">
+        <div class="hero-brand">Coffee & Tea Bar</div>
+        <div class="hero-logo">teascape</div>
+        <h1 class="hero-title">Fresh<br>Flavors</h1>
+        <p class="hero-subtitle">Specialty coffee & artisan tea, crafted with passion every day</p>
+        <a href="#menu-section" class="hero-cta">Explore Menu</a>
+      </div>
+    </div>
+    <!-- Slide 3 - Hello Summer -->
+    <div class="hero-slide">
+      <div class="hero-slide-bg" style="background-image: url('https://images.unsplash.com/photo-1497935586351-b67a49e012bf?w=1600&q=80')"></div>
+      <div class="hero-slide-overlay"></div>
+      <div class="hero-content">
+        <div class="hero-brand">Coffee & Tea Bar</div>
+        <div class="hero-logo">teascape</div>
+        <h1 class="hero-title">Hello<br>Summer</h1>
+        <p class="hero-subtitle">Enjoy 20% OFF on our entire menu this season!</p>
+        <a href="#latest-section" class="hero-cta">View Promotions</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-arrows">
+    <button class="hero-arrow" id="heroPrev">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <button class="hero-arrow" id="heroNext">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </div>
+
+  <div class="hero-dots" id="heroDots">
+    <button class="hero-dot active" data-index="0"></button>
+    <button class="hero-dot" data-index="1"></button>
+    <button class="hero-dot" data-index="2"></button>
+  </div>
+</section>
+
+<!-- ========== BEST SELLER ========== -->
+<section class="best-seller" id="best-seller">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-label">What's Popular</div>
+      <h2 class="section-title">Best Seller</h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="best-seller-grid">
+      <!-- Card 1 - Tropical Fruit Tea -->
+      <div class="best-seller-card fade-in">
+        <div class="best-seller-img">
+          <img src="https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=600&q=80" alt="Tropical Fruit Tea" loading="lazy">
+        </div>
+        <div class="best-seller-body">
+          <h3 class="best-seller-name">Tropical Fruit Tea</h3>
+          <p class="best-seller-desc">A refreshing drink to cool you down in the summer.</p>
+          <a href="#" class="btn-read-more">Read more</a>
+        </div>
+      </div>
+
+      <!-- Card 2 - Biscoffee -->
+      <div class="best-seller-card fade-in">
+        <div class="best-seller-img">
+          <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=600&q=80" alt="Biscoffee" loading="lazy">
+        </div>
+        <div class="best-seller-body">
+          <h3 class="best-seller-name">Biscoffee</h3>
+          <p class="best-seller-desc">Fragrant coffee, rich and creamy fresh milk, and crispy biscuits.</p>
+          <a href="#" class="btn-read-more">Read more</a>
+        </div>
+      </div>
+
+      <!-- Card 3 - Nutella Taiyaki -->
+      <div class="best-seller-card fade-in">
+        <div class="best-seller-img">
+          <img src="https://images.unsplash.com/photo-1558024920-b41e1887dc32?w=600&q=80" alt="Nutella Taiyaki" loading="lazy">
+        </div>
+        <div class="best-seller-body">
+          <h3 class="best-seller-name">Nutella Taiyaki</h3>
+          <p class="best-seller-desc">A wonderful combination of a crispy crust and a chocolate filling.</p>
+          <a href="#" class="btn-read-more">Read more</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== MENU OF SIGNATURE ========== -->
+<section class="menu-signature" id="menu-section">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-label">What Happens Here</div>
+      <h2 class="section-title">Menu of Signature</h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="menu-columns">
+      <!-- Coffee Column -->
+      <div class="fade-in">
+        <h3 class="menu-col-title">Coffee</h3>
+
+        <div class="menu-item">
+          <div class="menu-item-img">
+            <img src="https://images.unsplash.com/photo-1514432324607-a09d9b4aefda?w=120&q=80" alt="Black Coffee">
+          </div>
+          <div class="menu-item-info">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Black Coffee</span>
+              <span class="menu-item-price">$4.50</span>
+            </div>
+            <div class="menu-item-desc">Vietnamese phin drip black coffee</div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <div class="menu-item-img">
+            <img src="https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=120&q=80" alt="Sea Salt Coffee">
+          </div>
+          <div class="menu-item-info">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Sea Salt Coffee</span>
+              <span class="menu-item-price">$5.75</span>
+            </div>
+            <div class="menu-item-desc">Vietnamese phin style topped with sea salt foam</div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <div class="menu-item-img">
+            <img src="https://images.unsplash.com/photo-1485808191679-5f86510681a2?w=120&q=80" alt="Ube Coffee">
+          </div>
+          <div class="menu-item-info">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Ube Coffee</span>
+              <span class="menu-item-price">$5.75</span>
+            </div>
+            <div class="menu-item-desc">Vietnamese phin style topped with ube foam</div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <div class="menu-item-img">
+            <img src="https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=120&q=80" alt="Matcha Coffee">
+          </div>
+          <div class="menu-item-info">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Matcha Coffee</span>
+              <span class="menu-item-price">$5.75</span>
+            </div>
+            <div class="menu-item-desc">Vietnamese phin style topped with matcha foam</div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <div class="menu-item-img">
+            <img src="https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=120&q=80" alt="Biscoffee">
+          </div>
+          <div class="menu-item-info">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Biscoffee</span>
+              <span class="menu-item-price">$5.75</span>
+            </div>
+            <div class="menu-item-desc">Coffee, creamy biscoff &amp; fresh milk</div>
+          </div>
+        </div>
+
+        <a href="#" class="menu-read-more">Read more &gt;&gt;</a>
+      </div>
+
+      <!-- Milk Tea Column -->
+      <div class="fade-in">
+        <h3 class="menu-col-title">Milk Tea</h3>
+
+        <div class="menu-item">
+          <div class="menu-item-img">
+            <img src="https://images.unsplash.com/photo-1558857563-b371033873b8?w=120&q=80" alt="House Special">
+          </div>
+          <div class="menu-item-info">
+            <div class="menu-item-top">
+              <span class="menu-item-name">House Special</span>
+              <span class="menu-item-price">$6.25</span>
+            </div>
+            <div class="menu-item-desc">House blend black tea with non-dairy creamer</div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <div class="menu-item-img">
+            <img src="https://images.unsplash.com/photo-1571934811356-5cc061b6821f?w=120&q=80" alt="Cream Brulee">
+          </div>
+          <div class="menu-item-info">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Cream Brulee</span>
+              <span class="menu-item-price">$6.25</span>
+            </div>
+            <div class="menu-item-desc">House special milk tea with cream brulee</div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <div class="menu-item-img">
+            <img src="https://images.unsplash.com/photo-1541167760496-1628856ab772?w=120&q=80" alt="Brown Sugar">
+          </div>
+          <div class="menu-item-info">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Brown Sugar</span>
+              <span class="menu-item-price">$6.25</span>
+            </div>
+            <div class="menu-item-desc">House special milk tea with brown sugar</div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <div class="menu-item-img">
+            <img src="https://images.unsplash.com/photo-1576092768241-dec231879fc3?w=120&q=80" alt="Genmaicha">
+          </div>
+          <div class="menu-item-info">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Genmaicha</span>
+              <span class="menu-item-price">$6.25</span>
+            </div>
+            <div class="menu-item-desc">Roasted brown rice milk tea</div>
+          </div>
+        </div>
+
+        <div class="menu-item">
+          <div class="menu-item-img">
+            <img src="https://images.unsplash.com/photo-1563227812-0ea4c22e6cc8?w=120&q=80" alt="Jasmine Oolong">
+          </div>
+          <div class="menu-item-info">
+            <div class="menu-item-top">
+              <span class="menu-item-name">Jasmine Oolong</span>
+              <span class="menu-item-price">$6.25</span>
+            </div>
+            <div class="menu-item-desc">Jasmine oolong milk tea</div>
+          </div>
+        </div>
+
+        <a href="#" class="menu-read-more">Read more &gt;&gt;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== GALLERY ========== -->
+<section class="gallery" id="about-section">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-label">Our Space</div>
+      <h2 class="section-title">Album</h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="gallery-grid fade-in">
+      <div class="gallery-item" onclick="openLightbox(0)">
+        <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=800&q=80" alt="Teascape Interior" loading="lazy">
+      </div>
+      <div class="gallery-item" onclick="openLightbox(1)">
+        <img src="https://images.unsplash.com/photo-1559305616-3f99cd43e353?w=800&q=80" alt="Cozy Corner" loading="lazy">
+      </div>
+      <div class="gallery-item" onclick="openLightbox(2)">
+        <img src="https://images.unsplash.com/photo-1600093463592-8e36ae95ef56?w=800&q=80" alt="Seating Area" loading="lazy">
+      </div>
+      <div class="gallery-item" onclick="openLightbox(3)">
+        <img src="https://images.unsplash.com/photo-1521017432531-fbd92d768814?w=800&q=80" alt="Lounge" loading="lazy">
+      </div>
+      <div class="gallery-item" onclick="openLightbox(4)">
+        <img src="https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=800&q=80" alt="Outdoor Patio" loading="lazy">
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" onclick="closeLightbox()">&times;</button>
+  <button class="lightbox-nav lightbox-prev" onclick="navLightbox(-1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+  </button>
+  <img class="lightbox-img" id="lightboxImg" src="" alt="">
+  <button class="lightbox-nav lightbox-next" onclick="navLightbox(1)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+  </button>
+</div>
+
+<!-- ========== LATEST POSTS ========== -->
+<section class="latest-posts" id="latest-section">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-label">News & Blog</div>
+      <h2 class="section-title">Read Our Latest Now</h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="latest-grid fade-in">
+      <div class="latest-featured">
+        <div class="latest-featured-img">
+          <img src="https://images.unsplash.com/photo-1497935586351-b67a49e012bf?w=800&q=80" alt="Summer Promotion" loading="lazy">
+        </div>
+        <h3 class="latest-featured-title">Hello Summer! Enjoy 20% OFF on our entire menu.</h3>
+        <p class="latest-featured-excerpt">Welcome the vibrant summer season with us and enjoy 20% OFF on all items on our menu! Welcome the vibrant summer season with us and enjoy 20% OFF on all items on our menu!</p>
+        <a href="#" class="menu-read-more">Read more &gt;&gt;</a>
+      </div>
+
+      <div class="latest-sidebar">
+        <div class="latest-side-item">
+          <div class="latest-side-img">
+            <img src="https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=300&q=80" alt="Coffee Health" loading="lazy">
+          </div>
+          <div>
+            <h4 class="latest-side-title">Coffee is good for your health.</h4>
+          </div>
+        </div>
+
+        <div class="latest-side-item">
+          <div class="latest-side-img">
+            <img src="https://images.unsplash.com/photo-1544787219-7f47ccb76574?w=300&q=80" alt="Healthy Life" loading="lazy">
+          </div>
+          <div>
+            <h4 class="latest-side-title">Secrets to living a healthy life every day.</h4>
+          </div>
+        </div>
+
+        <div class="latest-side-item">
+          <div class="latest-side-img">
+            <img src="https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?w=300&q=80" alt="Breakfast" loading="lazy">
+          </div>
+          <div>
+            <h4 class="latest-side-title">An energizing breakfast</h4>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== SPACE EXPERIENCE ========== -->
+<section class="space-exp">
+  <div class="container">
+    <div class="section-header fade-in">
+      <div class="section-label">Watch & Explore</div>
+      <h2 class="section-title">Space Experience</h2>
+      <div class="section-divider"></div>
+    </div>
+
+    <div class="space-grid fade-in">
+      <div class="space-card">
+        <div class="space-card-bg" style="background-image: url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=400&q=80')"></div>
+        <div class="space-card-overlay"></div>
+        <div class="space-card-play">
+          <svg viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+        <div class="space-card-tiktok">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 00-.79-.05A6.34 6.34 0 003.15 15.2a6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.34-6.34V8.86a8.28 8.28 0 004.76 1.5v-3.4a4.85 4.85 0 01-1-.27z"/></svg>
+          @teascapeca
+        </div>
+      </div>
+
+      <div class="space-card">
+        <div class="space-card-bg" style="background-image: url('https://images.unsplash.com/photo-1442512595331-e89e73853f31?w=400&q=80')"></div>
+        <div class="space-card-overlay"></div>
+        <div class="space-card-play">
+          <svg viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+        <div class="space-card-tiktok">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 00-.79-.05A6.34 6.34 0 003.15 15.2a6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.34-6.34V8.86a8.28 8.28 0 004.76 1.5v-3.4a4.85 4.85 0 01-1-.27z"/></svg>
+          @teascapeca
+        </div>
+      </div>
+
+      <div class="space-card">
+        <div class="space-card-bg" style="background-image: url('https://images.unsplash.com/photo-1501339847302-ac426a4a7cbb?w=400&q=80')"></div>
+        <div class="space-card-overlay"></div>
+        <div class="space-card-play">
+          <svg viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+        <div class="space-card-tiktok">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 00-.79-.05A6.34 6.34 0 003.15 15.2a6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.34-6.34V8.86a8.28 8.28 0 004.76 1.5v-3.4a4.85 4.85 0 01-1-.27z"/></svg>
+          @teascapeca
+        </div>
+      </div>
+
+      <div class="space-card">
+        <div class="space-card-bg" style="background-image: url('https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=400&q=80')"></div>
+        <div class="space-card-overlay"></div>
+        <div class="space-card-play">
+          <svg viewBox="0 0 24 24" fill="white"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+        </div>
+        <div class="space-card-tiktok">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 00-.79-.05A6.34 6.34 0 003.15 15.2a6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.34-6.34V8.86a8.28 8.28 0 004.76 1.5v-3.4a4.85 4.85 0 01-1-.27z"/></svg>
+          @teascapeca
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<footer class="footer" id="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <!-- Opening Hours -->
+      <div>
+        <h4 class="footer-title">Opening Hours</h4>
+        <ul class="footer-hours">
+          <li><span>Monday</span><span>Closed</span></li>
+          <li><span>Tuesday</span><span>09:00 – 22:00</span></li>
+          <li><span>Wednesday</span><span>09:00 – 22:00</span></li>
+          <li><span>Thursday</span><span>09:00 – 22:00</span></li>
+          <li><span>Friday *</span><span>09:00 – 01:00</span></li>
+          <li><span>Saturday *</span><span>12:00 – 01:00</span></li>
+          <li><span>Sunday</span><span>09:00 – 22:00</span></li>
+        </ul>
+      </div>
+
+      <!-- Promotion -->
+      <div>
+        <h4 class="footer-title">Promotion</h4>
+        <ul class="footer-promo-list">
+          <li>Hello Summer! Enjoy 20% OFF on our entire menu.</li>
+          <li>Coffee is good for your health.</li>
+          <li>Secrets to living a healthy life every day.</li>
+          <li>An energizing breakfast.</li>
+        </ul>
+      </div>
+
+      <!-- Contact Us -->
+      <div>
+        <h4 class="footer-title">Contact Us</h4>
+        <div class="footer-contact-info">
+          <a href="mailto:teascapeus@gmail.com">teascapeus@gmail.com</a><br>
+          <a href="tel:+17147071868">Tel: +1 714-707-1868</a><br>
+          9774 Katella Ave, Anaheim, CA,<br>
+          United States, 92804
+        </div>
+        <p style="font-size: 12px; margin-top: 20px; margin-bottom: 8px; color: rgba(255,255,255,0.5);">Subscribe to receive promotions</p>
+        <div class="footer-subscribe">
+          <input type="email" placeholder="Your E-mail">
+          <button>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Social & Order -->
+      <div>
+        <h4 class="footer-title">Follow Us</h4>
+        <div class="footer-social">
+          <a href="https://www.facebook.com/teascapeCA" target="_blank" class="fb" title="Facebook">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+          </a>
+          <a href="https://www.instagram.com/teascapeca" target="_blank" class="ig" title="Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1112.63 8 4 4 0 0116 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+          </a>
+          <a href="https://www.tiktok.com/@teascapeca" target="_blank" class="tt" title="TikTok">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 01-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 01-2.88 2.5 2.89 2.89 0 01-2.89-2.89 2.89 2.89 0 012.89-2.89c.28 0 .54.04.79.1v-3.5a6.37 6.37 0 00-.79-.05A6.34 6.34 0 003.15 15.2a6.34 6.34 0 006.34 6.34 6.34 6.34 0 006.34-6.34V8.86a8.28 8.28 0 004.76 1.5v-3.4a4.85 4.85 0 01-1-.27z"/></svg>
+          </a>
+        </div>
+
+        <div class="footer-order-title">Order Here</div>
+        <div class="footer-order-apps">
+          <a href="#" class="footer-order-app uber">Uber Eats</a>
+          <a href="#" class="footer-order-app grub">Grubhub</a>
+          <a href="#" class="footer-order-app door">DoorDash</a>
+          <a href="#" class="footer-order-app toast-app">Toast</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="container">
+      &copy; 2025 Teascape Coffee & Tea Bar. All Rights Reserved.
+    </div>
+  </div>
+</footer>
+
+<!-- ========== JAVASCRIPT ========== -->
+<script>
+// ===== HEADER SCROLL =====
+const header = document.getElementById('header');
+window.addEventListener('scroll', () => {
+  header.classList.toggle('scrolled', window.scrollY > 40);
+});
+
+// ===== MOBILE MENU =====
+document.getElementById('menuToggle').addEventListener('click', () => {
+  document.getElementById('mainNav').classList.toggle('open');
+});
+
+// ===== SEARCH =====
+document.getElementById('searchBtn').addEventListener('click', () => {
+  const overlay = document.getElementById('searchOverlay');
+  overlay.classList.add('open');
+  overlay.querySelector('input').focus();
+});
+
+document.getElementById('searchOverlay').addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') document.getElementById('searchOverlay').classList.remove('open');
+});
+
+// ===== HERO SLIDER =====
+const slides = document.querySelectorAll('.hero-slide');
+const dots = document.querySelectorAll('.hero-dot');
+let currentSlide = 0;
+let slideInterval;
+
+function goToSlide(index) {
+  slides[currentSlide].classList.remove('active');
+  dots[currentSlide].classList.remove('active');
+  currentSlide = (index + slides.length) % slides.length;
+  slides[currentSlide].classList.add('active');
+  dots[currentSlide].classList.add('active');
+}
+
+function nextSlide() { goToSlide(currentSlide + 1); }
+function prevSlide() { goToSlide(currentSlide - 1); }
+
+function startSlider() {
+  slideInterval = setInterval(nextSlide, 5000);
+}
+
+function resetSlider() {
+  clearInterval(slideInterval);
+  startSlider();
+}
+
+document.getElementById('heroNext').addEventListener('click', () => { nextSlide(); resetSlider(); });
+document.getElementById('heroPrev').addEventListener('click', () => { prevSlide(); resetSlider(); });
+
+dots.forEach(dot => {
+  dot.addEventListener('click', () => {
+    goToSlide(parseInt(dot.dataset.index));
+    resetSlider();
+  });
+});
+
+startSlider();
+
+// ===== GALLERY LIGHTBOX =====
+const galleryImages = document.querySelectorAll('.gallery-item img');
+const lightbox = document.getElementById('lightbox');
+const lightboxImg = document.getElementById('lightboxImg');
+let currentLightbox = 0;
+
+function openLightbox(index) {
+  currentLightbox = index;
+  lightboxImg.src = galleryImages[index].src;
+  lightbox.classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeLightbox() {
+  lightbox.classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function navLightbox(dir) {
+  currentLightbox = (currentLightbox + dir + galleryImages.length) % galleryImages.length;
+  lightboxImg.src = galleryImages[currentLightbox].src;
+}
+
+lightbox.addEventListener('click', (e) => {
+  if (e.target === lightbox) closeLightbox();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (!lightbox.classList.contains('open')) return;
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowLeft') navLightbox(-1);
+  if (e.key === 'ArrowRight') navLightbox(1);
+});
+
+// ===== SCROLL ANIMATIONS =====
+const observerOptions = { threshold: 0.1, rootMargin: '0px 0px -40px 0px' };
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, observerOptions);
+
+document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+// ===== SMOOTH NAV =====
+document.querySelectorAll('.nav a[href^="#"]').forEach(link => {
+  link.addEventListener('click', (e) => {
+    const target = document.querySelector(link.getAttribute('href'));
+    if (target) {
+      e.preventDefault();
+      document.getElementById('mainNav').classList.remove('open');
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  });
+});
+</script>
+
+</body>
+</html>
